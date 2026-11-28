@@ -1,21 +1,22 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MVC_Gym.Entities;
 
-namespace Gym_Management_System_MCV_C48.Configurations
+namespace MVC_Gym.Configurations
 {
-    public class PlanConfigurations : IEntityTypeConfiguration<Plan>
+    public class PlanConfiguration : IEntityTypeConfiguration<Plan>
     {
         public void Configure(EntityTypeBuilder<Plan> builder)
         {
-            
-
             builder.Property(p => p.CreatedAt)
                    .HasDefaultValueSql("GETDATE()");
 
+            builder.Property(p => p.Price)
+                   .HasPrecision(10, 2);
+
             builder.ToTable(tb =>
             {
-                tb.HasCheckConstraint("PlanDurationCheck", "DurationDays BETWEEN 1 AND 365");
+                tb.HasCheckConstraint("CK_Plan_DurationDays", "DurationDays BETWEEN 1 AND 365");
             });
         }
     }

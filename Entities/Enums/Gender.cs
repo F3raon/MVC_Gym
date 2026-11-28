@@ -1,10 +1,8 @@
-﻿namespace MVC_Gym.Entities.Enums
+namespace MVC_Gym.Entities.Enums
 {
     public enum Gender
     {
         Male = 1,
-        Female
-        
-
+        Female = 2
     }
 }

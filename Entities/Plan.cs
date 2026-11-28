@@ -1,4 +1,4 @@
-﻿namespace MVC_Gym.Entities
+namespace MVC_Gym.Entities
 {
     public class Plan : BaseEntity
     {
@@ -7,10 +7,6 @@
         public int DurationDays { get; set; }
         public decimal Price { get; set; }
         public bool IsActive { get; set; } = true;
-        public ICollection<Membership> Memberships { get; set; } = default!;
-        public DateTime StartDate { get; set; } 
-        public DateTime EndDate { get; set; }
-        public string Status => StartDate > DateTime.Now ? "Upcoming" : EndDate < DateTime.Now ? "Active" : "Expired";
-
+        public ICollection<Membership> Memberships { get; set; } = new HashSet<Membership>();
     }
 }

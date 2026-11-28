@@ -1,17 +1,14 @@
-﻿using MVC_Gym.Entities.Enums;
+using MVC_Gym.Entities.Enums;
 
 namespace MVC_Gym.Entities
 {
-    public abstract class Gymuser : BaseEntity
+    public abstract class GymUser : BaseEntity
     {
-        public string Name { get; set; } = default!;
-        public string Email { get; set; } = default!;
-        public string PhoneNumber { get; set; } = default!;
-       
-        public DateOnly DateOfBirth { get; set; } = default!;
-        public Gender Gender { get; set; } = default!;
-
-        public Address Address { get; set; } = default!;
-
+        public string Name { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Phone { get; set; } = string.Empty;
+        public DateOnly DateOfBirth { get; set; }
+        public Gender Gender { get; set; }
+        public Address Address { get; set; } = new Address();
     }
 }

@@ -18,7 +18,7 @@ namespace MVC_Gym.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.0")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -52,7 +52,7 @@ namespace MVC_Gym.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
 
-                    b.Property<string>("PhoneNumber")
+                    b.Property<string>("Phone")
                         .IsRequired()
                         .HasMaxLength(11)
                         .HasColumnType("varchar(11)");
@@ -63,7 +63,7 @@ namespace MVC_Gym.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
-                    b.ComplexProperty<Dictionary<string, object>>("Address", "MVC_Gym.Entities.Member.Address#Address", b1 =>
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Address", "MVC_Gym.Entities.Member.Address#Address", b1 =>
                         {
                             b1.IsRequired();
 
@@ -84,14 +84,11 @@ namespace MVC_Gym.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.HasIndex("PhoneNumber")
-                        .IsUnique();
-
                     b.ToTable("Members", t =>
                         {
-                            t.HasCheckConstraint("CK_Member_Email", "Email LIKE '%@%.%'");
+                            t.HasCheckConstraint("CK_Member_Email", "Email LIKE '_%@_%._%'");
 
-                            t.HasCheckConstraint("CK_Member_PhoneNumber", "PhoneNumber LIKE '01%' AND LEN(PhoneNumber) = 11");
+                            t.HasCheckConstraint("CK_Member_Phone", "LEN(Phone) = 11 AND Phone LIKE '01[0125]%'");
                         });
                 });
 
@@ -108,11 +105,17 @@ namespace MVC_Gym.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETDATE()");
 
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("MemberId")
                         .HasColumnType("int");
 
                     b.Property<int>("PlanId")
                         .HasColumnType("int");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -146,9 +149,6 @@ namespace MVC_Gym.Migrations
                     b.Property<int>("DurationDays")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("EndDate")
-                        .HasColumnType("datetime2");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -157,10 +157,8 @@ namespace MVC_Gym.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Price")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<DateTime>("StartDate")
-                        .HasColumnType("datetime2");
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -169,11 +167,11 @@ namespace MVC_Gym.Migrations
 
                     b.ToTable("Plans", t =>
                         {
-                            t.HasCheckConstraint("PlanDurationCheck", "DurationDays BETWEEN 1 AND 365");
+                            t.HasCheckConstraint("CK_Plan_DurationDays", "DurationDays BETWEEN 1 AND 365");
                         });
                 });
 
-            modelBuilder.Entity("MVC_Gym.Entities.Seasion", b =>
+            modelBuilder.Entity("MVC_Gym.Entities.Session", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -211,13 +209,13 @@ namespace MVC_Gym.Migrations
 
                     b.ToTable("Sessions", t =>
                         {
-                            t.HasCheckConstraint("SessionCapacityCheck", "Capacity BETWEEN 1 AND 25");
+                            t.HasCheckConstraint("CK_Session_Capacity", "Capacity BETWEEN 1 AND 25");
 
-                            t.HasCheckConstraint("SessionEndDateCheck", "EndDate > StartDate");
+                            t.HasCheckConstraint("CK_Session_Dates", "EndDate > StartDate");
                         });
                 });
 
-            modelBuilder.Entity("MVC_Gym.Entities.Traineer", b =>
+            modelBuilder.Entity("MVC_Gym.Entities.Trainer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -240,7 +238,7 @@ namespace MVC_Gym.Migrations
                     b.Property<int>("Gender")
                         .HasColumnType("int");
 
-                    b.Property<DateTime?>("HireDate")
+                    b.Property<DateTime>("HireDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Name")
@@ -248,18 +246,18 @@ namespace MVC_Gym.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
 
-                    b.Property<string>("PhoneNumber")
+                    b.Property<string>("Phone")
                         .IsRequired()
                         .HasMaxLength(11)
                         .HasColumnType("varchar(11)");
 
-                    b.Property<int>("Speciality")
+                    b.Property<int>("Specialties")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
-                    b.ComplexProperty<Dictionary<string, object>>("Address", "MVC_Gym.Entities.Traineer.Address#Address", b1 =>
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Address", "MVC_Gym.Entities.Trainer.Address#Address", b1 =>
                         {
                             b1.IsRequired();
 
@@ -280,21 +278,18 @@ namespace MVC_Gym.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.HasIndex("PhoneNumber")
-                        .IsUnique();
-
                     b.ToTable("Trainers", t =>
                         {
-                            t.HasCheckConstraint("CK_Traineer_Email", "Email LIKE '%@%.%'");
+                            t.HasCheckConstraint("CK_Trainer_Email", "Email LIKE '_%@_%._%'");
 
-                            t.HasCheckConstraint("CK_Traineer_PhoneNumber", "PhoneNumber LIKE '01%' AND LEN(PhoneNumber) = 11");
+                            t.HasCheckConstraint("CK_Trainer_Phone", "LEN(Phone) = 11 AND Phone LIKE '01[0125]%'");
                         });
                 });
 
             modelBuilder.Entity("MVC_Gym.Entities.Membership", b =>
                 {
                     b.HasOne("MVC_Gym.Entities.Member", "Member")
-                        .WithMany()
+                        .WithMany("Memberships")
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -310,10 +305,10 @@ namespace MVC_Gym.Migrations
                     b.Navigation("Plan");
                 });
 
-            modelBuilder.Entity("MVC_Gym.Entities.Seasion", b =>
+            modelBuilder.Entity("MVC_Gym.Entities.Session", b =>
                 {
-                    b.HasOne("MVC_Gym.Entities.Traineer", "Trainer")
-                        .WithMany("Seasions")
+                    b.HasOne("MVC_Gym.Entities.Trainer", "Trainer")
+                        .WithMany("Sessions")
                         .HasForeignKey("TrainerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -321,14 +316,19 @@ namespace MVC_Gym.Migrations
                     b.Navigation("Trainer");
                 });
 
+            modelBuilder.Entity("MVC_Gym.Entities.Member", b =>
+                {
+                    b.Navigation("Memberships");
+                });
+
             modelBuilder.Entity("MVC_Gym.Entities.Plan", b =>
                 {
                     b.Navigation("Memberships");
                 });
 
-            modelBuilder.Entity("MVC_Gym.Entities.Traineer", b =>
+            modelBuilder.Entity("MVC_Gym.Entities.Trainer", b =>
                 {
-                    b.Navigation("Seasions");
+                    b.Navigation("Sessions");
                 });
 #pragma warning restore 612, 618
         }

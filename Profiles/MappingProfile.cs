@@ -1,5 +1,6 @@
 using AutoMapper;
 using GymManagementG04.ViewModels.Members;
+using Microsoft.Extensions.Options;
 using MVC_Gym.Entities;
 using MVC_Gym.ViewModels.Members;
 
@@ -37,6 +38,21 @@ namespace GymManagementG04.Profiles
                         City = src.City,
                         Street = src.Street
                     }));
+
+            CreateMap<Member, UpdateMemberViewmodel>()
+                .ForMember(dest => dest.BuildingNumber, options => options.MapFrom(src => src.Address.BuildingNumber))
+                .ForMember(dest => dest.City, options => options.MapFrom(src => src.Address.City))
+                .ForMember(dest => dest.Street, options => options.MapFrom(src => src.Address.Street));
+
+            CreateMap<UpdateMemberViewmodel, Member>()
+                .ForMember(dest => dest.Name, options => options.Ignore())
+                .AfterMap((src, dest) =>
+                {
+                    dest.Address.BuildingNumber = src.BuildingNumber;
+                    dest.Address.Street = src.Street;
+                    dest.Address.City = src.City;
+                    dest.UpdatedAt = DateTime.Now;
+                });
         }
     }
 }

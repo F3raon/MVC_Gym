@@ -53,5 +53,30 @@ namespace GymManagementG04.Services.Classes
 
             return _mapper.Map<MemberDetailsViewModel>(member);
         }
+
+        public async Task<UpdateMemberViewmodel?> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
+        {
+            var member = await _memberRepo.FirstOrDefaultAsync(M => M.Id == id, false, ct);
+            return member is null ? null : _mapper.Map<UpdateMemberViewmodel>(member);
+        }
+
+        public async Task<bool> UpdateMemberAsync(int id, UpdateMemberViewmodel model, CancellationToken ct = default)
+        {
+            var member = await _memberRepo.FirstOrDefaultAsync(M => M.Id == id, true, ct);
+            if (member is null)
+                return false;
+
+            var isPhoneExists = await _memberRepo.AnyAsync(M => M.Phone == model.Phone && M.Id != id, ct);
+            if (isPhoneExists)
+                return false;
+
+            var isEmailExists = await _memberRepo.AnyAsync(M => M.Email == model.Email && M.Id != id, ct);
+            if (isEmailExists)
+                return false;
+
+            _mapper.Map(model, member);
+            var result = await _memberRepo.UpdateAsync(ct);
+            return result > 0;
+        }
     }
 }

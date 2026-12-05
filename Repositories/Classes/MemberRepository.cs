@@ -1,4 +1,4 @@
-﻿using GymManagementG04.Repositories.Interfaces;
+using GymManagementG04.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using MVC_Gym.Contexts;
 using MVC_Gym.Entities;
@@ -21,9 +21,21 @@ namespace GymManagementG04.Repositories.Classes
             return await _dbContext.SaveChangesAsync(ct);
         }
 
+        public async Task<int> UpdateAsync(CancellationToken ct = default)
+        {
+            return await _dbContext.SaveChangesAsync(ct);
+        }
+
         public async Task<bool> AnyAsync(Expression<Func<Member, bool>> predicate, CancellationToken ct = default)
         {
             return await _dbContext.Members.AnyAsync(predicate, ct);
+        }
+
+        public async Task<Member?> FirstOrDefaultAsync(Expression<Func<Member, bool>> predicate, bool flagtracking = false, CancellationToken ct = default)
+        {
+            return await (flagtracking ? _dbContext.Members.FirstOrDefaultAsync(predicate, ct) : _dbContext.Members
+                .AsNoTracking().FirstOrDefaultAsync(predicate, ct));
+
         }
 
         public async Task<IEnumerable<Member>> GetAllAsync(CancellationToken ct = default)

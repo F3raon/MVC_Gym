@@ -1,4 +1,4 @@
-﻿using GymManagementG04.Services.Interfaces;
+using GymManagementG04.Services.Interfaces;
 using GymManagementG04.ViewModels.Members;
 using Microsoft.AspNetCore.Mvc;
 using MVC_Gym.ViewModels.Members;
@@ -53,6 +53,34 @@ namespace GymManagementG04.Controllers
             }
 
             TempData["SuccessMessage"] = "Member Create Successfully";
+            return RedirectToAction(nameof(Index));
+        }
+        public async Task<IActionResult> Edit (int id , CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberToUpdateAsync(id, ct);
+            if (member is null)
+            {
+                TempData["ErrorMessage"] = "Member not found";
+                return RedirectToAction(nameof(Index));
+            }
+            return View(member);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit([FromRoute] int id, UpdateMemberViewmodel model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var result = await _memberService.UpdateMemberAsync(id, model, ct);
+            if (!result)
+            {
+                ModelState.AddModelError("", "A Member with this email or phone number exist");
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "Member Updated Successfully";
             return RedirectToAction(nameof(Index));
         }
     }

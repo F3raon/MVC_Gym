@@ -10,6 +10,7 @@ namespace GymManagementG04.Repositories.Interfaces
         Task<bool> AnyAsync(Expression<Func<Member, bool>> predicate, CancellationToken ct = default);
         Task<int> AddAsync(Member member, CancellationToken ct = default);
         Task<int> UpdateAsync(CancellationToken ct = default);
+        Task<int> DeleteAsync(Member member, CancellationToken ct = default);
         Task<Member?> FirstOrDefaultAsync(Expression<Func<Member, bool>> predicate,bool flagtracking = false, CancellationToken ct = default);   
     }
 }

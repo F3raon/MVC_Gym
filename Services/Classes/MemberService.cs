@@ -3,6 +3,7 @@ using GymManagementG04.Repositories.Interfaces;
 using GymManagementG04.Services.Interfaces;
 using GymManagementG04.ViewModels.Members;
 using MVC_Gym.Entities;
+using MVC_Gym.Repositories.Interfaces;
 using MVC_Gym.ViewModels.Members;
 
 namespace GymManagementG04.Services.Classes
@@ -10,11 +11,13 @@ namespace GymManagementG04.Services.Classes
     public class MemberService : IMemberService
     {
         private readonly IMemberRepository _memberRepo;
+        private readonly IMembershipRepositories _membershipRepo;
         private readonly IMapper _mapper;
 
-        public MemberService(IMemberRepository memberRepo, IMapper mapper)
+        public MemberService(IMemberRepository memberRepo, IMembershipRepositories membershipRepo, IMapper mapper)
         {
             _memberRepo = memberRepo;
+            _membershipRepo = membershipRepo;
             _mapper = mapper;
         }
 
@@ -77,6 +80,19 @@ namespace GymManagementG04.Services.Classes
             _mapper.Map(model, member);
             var result = await _memberRepo.UpdateAsync(ct);
             return result > 0;
+        }
+
+        public async Task<bool> DeleteMemberAsync(int id, CancellationToken ct = default)
+        {
+            var member = await _memberRepo.FirstOrDefaultAsync(M => M.Id == id, true, ct);
+            if (member is null)
+                return false;
+
+            var hasCurrentMemberships = await _membershipRepo.AnyAsync(Mb => Mb.MemberId == id && Mb.EndDate > DateTime.Now, ct);
+            if (hasCurrentMemberships)
+                return false;
+
+            return await _memberRepo.DeleteAsync(member, ct) > 0;
         }
     }
 }

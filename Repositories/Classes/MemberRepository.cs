@@ -26,6 +26,12 @@ namespace GymManagementG04.Repositories.Classes
             return await _dbContext.SaveChangesAsync(ct);
         }
 
+        public async Task<int> DeleteAsync(Member member, CancellationToken ct = default)
+        {
+            _dbContext.Members.Remove(member);
+            return await _dbContext.SaveChangesAsync(ct);
+        }
+
         public async Task<bool> AnyAsync(Expression<Func<Member, bool>> predicate, CancellationToken ct = default)
         {
             return await _dbContext.Members.AnyAsync(predicate, ct);

@@ -4,6 +4,7 @@ using GymManagementG04.Services.Classes;
 using GymManagementG04.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MVC_Gym;
 using MVC_Gym.Contexts;
 using GymManagementG04.Profiles;
 using MVC_Gym.Repositories.Classes;
@@ -39,6 +40,8 @@ builder.Services.AddAutoMapper(config =>
 });
 
 var app = builder.Build();
+
+await app.MigrateAndSeedAsync();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

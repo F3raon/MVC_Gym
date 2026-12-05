@@ -30,6 +30,9 @@ builder.Services.AddScoped<IMembershipRepositories, MembershipRepository>();
 builder.Services.AddScoped<IPlanServices, Planservices>();
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 builder.Services.AddScoped<IMemberService, MemberService>();
+builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+builder.Services.AddScoped<ITrainerService, TrainerService>();
 builder.Services.AddAutoMapper(config =>
 {
     config.AddProfile(new MappingProfile());

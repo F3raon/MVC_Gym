@@ -3,6 +3,7 @@ using GymManagementG04.ViewModels.Members;
 using Microsoft.Extensions.Options;
 using MVC_Gym.Entities;
 using MVC_Gym.ViewModels.Members;
+using MVC_Gym.ViewModels.Memberships;
 using MVC_Gym.ViewModels.Trainers;
 
 namespace GymManagementG04.Profiles
@@ -13,6 +14,7 @@ namespace GymManagementG04.Profiles
         {
             MapMember();
             MapTrainer();
+            MapMembership();
         }
 
         private void MapMember()
@@ -88,6 +90,13 @@ namespace GymManagementG04.Profiles
                     dest.Address.City = src.City;
                     dest.UpdatedAt = DateTime.Now;
                 });
+        }
+
+        private void MapMembership()
+        {
+            CreateMap<Membership, MembershipViewModel>()
+                .ForMember(dest => dest.PlanName, options => options.MapFrom(src => src.Plan!.Name))
+                .ForMember(dest => dest.MemberName, options => options.MapFrom(src => src.Member!.Name));
         }
     }
 }

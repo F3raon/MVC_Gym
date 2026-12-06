@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+using GymManagementG04.Repositories.Classes;
+using Microsoft.EntityFrameworkCore;
 using MVC_Gym.Contexts;
 using MVC_Gym.Entities;
 using MVC_Gym.Repositories.Interfaces;
@@ -6,18 +7,25 @@ using System.Linq.Expressions;
 
 namespace MVC_Gym.Repositories.Classes
 {
-    public class MembershipRepository : IMembershipRepositories
+    public class MembershipRepository : GenericRepository<Membership>, IMembershipRepositories
     {
         private readonly GymDbContext _dbContext;
 
-        public MembershipRepository(GymDbContext dbContext)
+        public MembershipRepository(GymDbContext dbContext) : base(dbContext)
         {
             _dbContext = dbContext;
         }
 
-        public async Task<bool> AnyAsync(Expression<Func<Membership, bool>> predicate, CancellationToken ct = default)
+        public async Task<IEnumerable<Membership>> GetAllMembershipsWithMemberAndPlanAsync(Expression<Func<Membership, bool>>? predicate = null, CancellationToken ct = default)
         {
-            return await _dbContext.Memberships.AnyAsync(predicate, ct);
+            IQueryable<Membership> query = _dbContext.Memberships.AsNoTracking()
+                .Include(M => M.Member)
+                .Include(M => M.Plan);
+
+            if (predicate is not null)
+                query = query.Where(predicate);
+
+            return await query.OrderBy(M => M.StartDate).ToListAsync(ct);
         }
     }
 }

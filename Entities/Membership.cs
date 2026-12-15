@@ -12,7 +12,17 @@ namespace MVC_Gym.Entities
         public DateTime EndDate { get; set; }
 
         [NotMapped]
-        public string Status => EndDate > DateTime.Now ? "Active" : "Expired";
+        public string Status
+        {
+            get
+            {
+                if (EndDate <= DateTime.Now)
+                    return "Expired";
+                if (StartDate > DateTime.Now)
+                    return "Upcoming";
+                return "Active";
+            }
+        }
 
         [NotMapped]
         public bool IsActive => EndDate > DateTime.Now;

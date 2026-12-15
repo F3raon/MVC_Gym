@@ -19,7 +19,7 @@ namespace MVC_Gym.Services.Classes
 
         public async Task<IEnumerable<PlanViewmodel>> GetAllPlansAsync(CancellationToken ct = default)
         {
-            var plans = await _planRepo.GetAllAsync(ct);
+            var plans = await _planRepo.GetAllAsync(ct: ct);
             var plansViewModel = plans.Select(P => new PlanViewmodel()
             {
                 Id = P.Id,

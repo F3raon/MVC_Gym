@@ -27,5 +27,23 @@ namespace MVC_Gym.Repositories.Classes
 
             return await query.OrderBy(M => M.StartDate).ToListAsync(ct);
         }
+
+        public async Task<IEnumerable<Membership>> GetAllActiveOrUpcomingAsync(CancellationToken ct = default)
+        {
+            return await _dbContext.Memberships.AsNoTracking()
+                .Include(M => M.Member)
+                .Include(M => M.Plan)
+                .Where(M => M.EndDate > DateTime.Now)
+                .OrderBy(M => M.StartDate)
+                .ToListAsync(ct);
+        }
+
+        public async Task<DateTime?> GetLatestEndDateAsync(int memberId, DateTime dateTime, CancellationToken ct = default)
+        {
+            return await _dbContext.Memberships.AsNoTracking()
+                .Where(M => M.MemberId == memberId && M.EndDate > dateTime)
+                .Select(M => M.EndDate)
+                .MaxAsync(endDate => (DateTime?)endDate, ct);
+        }
     }
 }

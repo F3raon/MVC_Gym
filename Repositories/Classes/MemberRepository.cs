@@ -24,5 +24,13 @@ namespace GymManagementG04.Repositories.Classes
                             .ThenInclude(Mb => Mb.Plan)
                             .FirstOrDefaultAsync(M => M.Id == id, ct);
         }
+
+        public async Task<string?> GetPhotoAsync(int id, CancellationToken ct = default)
+        {
+            return await _dbContext.Members.AsNoTracking()
+                .Where(M => M.Id == id)
+                .Select(M => M.Photo)
+                .FirstOrDefaultAsync(ct);
+        }
     }
 }

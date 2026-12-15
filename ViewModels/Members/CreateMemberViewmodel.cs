@@ -5,6 +5,10 @@ namespace MVC_Gym.ViewModels.Members
 {
     public class CreateMemberViewModel
     {
+        [Display(Name = "Profile Photo")]
+        [Required(ErrorMessage = "Photo Is Required")]
+        public IFormFile PhotoFile { get; set; } = null!;
+
         [Required(ErrorMessage = "Name is required")]
         [StringLength(50, MinimumLength = 2, ErrorMessage = "Name must be between 2 and 50")]
         [RegularExpression(@"^[a-zA-Z\s]+$", ErrorMessage = "Name can only contain char and space")]

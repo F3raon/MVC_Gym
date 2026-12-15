@@ -30,7 +30,7 @@ namespace GymManagementG04.Profiles
                 .ForMember(dest => dest.Address, options => options.MapFrom(src => $"{src.Address.BuildingNumber}-{src.Address.Street}-{src.Address.City}"))
                 .ForMember(dest => dest.PlanName, options => options.MapFrom(src => src.Memberships.FirstOrDefault()!.Plan!.Name))
                 .ForMember(dest => dest.MembershipStatus, options => options.MapFrom(src => src.Memberships.FirstOrDefault()!.Status))
-                .ForMember(dest => dest.MembershipStartDate, options => options.MapFrom(src => src.Memberships.FirstOrDefault()!.CreatedAt.ToString()))
+                .ForMember(dest => dest.MembershipStartDate, options => options.MapFrom(src => src.Memberships.FirstOrDefault()!.StartDate.ToString()))
                 .ForMember(dest => dest.MembershipEndDate, options => options.MapFrom(src => src.Memberships.FirstOrDefault()!.EndDate.ToString()));
 
             CreateMap<CreateMemberViewModel, Member>()
@@ -94,6 +94,8 @@ namespace GymManagementG04.Profiles
 
         private void MapMembership()
         {
+            CreateMap<Member, MemberSelectListViewModel>();
+            CreateMap<Plan, PlanSelectListViewModel>();
             CreateMap<Membership, MembershipViewModel>()
                 .ForMember(dest => dest.PlanName, options => options.MapFrom(src => src.Plan!.Name))
                 .ForMember(dest => dest.MemberName, options => options.MapFrom(src => src.Member!.Name));

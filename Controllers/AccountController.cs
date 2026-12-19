@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using MVC_Gym.Entities.Identity;
+using MVC_Gym.MailHelpers;
+using MVC_Gym.Services.Interfaces;
 using MVC_Gym.ViewModels.Accounts;
 
 namespace MVC_Gym.Controllers
@@ -10,13 +12,16 @@ namespace MVC_Gym.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly IMailService _mailService;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
-            SignInManager<ApplicationUser> signInManager)
+            SignInManager<ApplicationUser> signInManager,
+            IMailService mailService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _mailService = mailService;
         }
 
         [AllowAnonymous]
@@ -60,6 +65,7 @@ namespace MVC_Gym.Controllers
             return RedirectToAction("Index", "Home");
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
@@ -84,7 +90,19 @@ namespace MVC_Gym.Controllers
             if (user is not null)
             {
                 var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-                _ = Url.Action("ResetPassword", "Account", new { email = user.Email, token }, Request.Scheme);
+
+                var resetLink = Url.ActionLink("ResetPassword", "Account", new
+                {
+                    email = model.Email,
+                    token
+                });
+
+                await _mailService.SendEmail(new Email()
+                {
+                    To = model.Email,
+                    Subject = "Reset Your Password",
+                    Body = EmailTemplates.ResetPassword(user.FirstName, resetLink!)
+                });
             }
 
             return RedirectToAction(nameof(CheckYourInbox));
@@ -97,10 +115,10 @@ namespace MVC_Gym.Controllers
         }
 
         [AllowAnonymous]
-        public IActionResult ResetPassword(string email, string token)
+        public IActionResult ResetPassword(string? email, string? token)
         {
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(token))
-                return RedirectToAction(nameof(Login));
+                return BadRequest();
 
             return View(new ResetPasswordViewModel
             {
@@ -118,10 +136,7 @@ namespace MVC_Gym.Controllers
 
             var user = await _userManager.FindByEmailAsync(model.Email);
             if (user is null)
-            {
-                ModelState.AddModelError("", "Invalid reset request.");
-                return View(model);
-            }
+                return RedirectToAction(nameof(Login));
 
             var result = await _userManager.ResetPasswordAsync(user, model.Token, model.NewPassword);
             if (result.Succeeded)

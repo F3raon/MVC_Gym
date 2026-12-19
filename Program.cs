@@ -9,6 +9,7 @@ using MVC_Gym;
 using MVC_Gym.Contexts;
 using GymManagementG04.Profiles;
 using MVC_Gym.Entities.Identity;
+using MVC_Gym.MailHelpers;
 using MVC_Gym.Repositories.Classes;
 using MVC_Gym.Repositories.Entites;
 using MVC_Gym.Repositories.Interfaces;
@@ -39,11 +40,13 @@ builder.Services.AddScoped<ITrainerService, TrainerService>();
 builder.Services.AddScoped<IMembershipService, MembershipService>();
 builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+builder.Services.AddScoped<IMailService, MailService>();
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddAutoMapper(config =>
 {
     config.AddProfile(new MappingProfile());
 });
+builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {

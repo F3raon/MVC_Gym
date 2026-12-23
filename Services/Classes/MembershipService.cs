@@ -29,8 +29,15 @@ namespace MVC_Gym.Services.Classes
 
         public async Task<IEnumerable<MembershipViewModel>> GetAllMembershipsAsync(CancellationToken ct = default)
         {
-            var memberships = await _membershipRepo.GetAllActiveOrUpcomingAsync(ct);
-            return _mapper.Map<IEnumerable<MembershipViewModel>>(memberships);
+            var memberships = await _membershipRepo.GetAllMembershipsWithMemberAndPlanAsync(ct: ct);
+            return _mapper.Map<IEnumerable<MembershipViewModel>>(memberships)
+                .OrderBy(M => M.Status switch
+                {
+                    "Active" => 0,
+                    "Upcoming" => 1,
+                    _ => 2
+                })
+                .ThenByDescending(M => M.StartDate);
         }
 
         public async Task<IEnumerable<PlanSelectListViewModel>> GetPlansForDropDownAsync(CancellationToken ct = default)

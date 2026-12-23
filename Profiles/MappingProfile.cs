@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using MVC_Gym.Entities;
 using MVC_Gym.ViewModels.Members;
 using MVC_Gym.ViewModels.Memberships;
+using MVC_Gym.ViewModels.Sessions;
 using MVC_Gym.ViewModels.Trainers;
 
 namespace GymManagementG04.Profiles
@@ -15,6 +16,7 @@ namespace GymManagementG04.Profiles
             MapMember();
             MapTrainer();
             MapMembership();
+            MapSession();
         }
 
         private void MapMember()
@@ -99,6 +101,24 @@ namespace GymManagementG04.Profiles
             CreateMap<Membership, MembershipViewModel>()
                 .ForMember(dest => dest.PlanName, options => options.MapFrom(src => src.Plan!.Name))
                 .ForMember(dest => dest.MemberName, options => options.MapFrom(src => src.Member!.Name));
+        }
+
+        private void MapSession()
+        {
+            CreateMap<Session, SessionViewModel>()
+                .ForMember(dest => dest.TrainerName, options => options.MapFrom(src => src.Trainer!.Name));
+
+            CreateMap<CreateSessionViewModel, Session>();
+
+            CreateMap<Session, UpdateSessionViewModel>();
+
+            CreateMap<UpdateSessionViewModel, Session>()
+                .AfterMap((src, dest) =>
+                {
+                    dest.UpdatedAt = DateTime.Now;
+                });
+
+            CreateMap<Trainer, TrainerSelectListViewModel>();
         }
     }
 }

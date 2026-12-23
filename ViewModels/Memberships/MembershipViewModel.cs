@@ -8,7 +8,9 @@ namespace MVC_Gym.ViewModels.Memberships
         public string PlanName { get; set; } = default!;
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
-        public int RemainingDays => Math.Max(0, (int)Math.Ceiling((EndDate - DateTime.Now).TotalDays));
+        public int RemainingDays => Status == "Expired"
+            ? 0
+            : Math.Max(0, (int)Math.Ceiling((EndDate - DateTime.Now).TotalDays));
         public string Status
         {
             get

@@ -19,7 +19,7 @@
 <div class="page-head">
     <div>
         <h1 class="page-title">Memberships</h1>
-        <p class="page-sub">Current memberships: active now, or starting soon. Expired ones stay in each member's history.</p>
+        <p class="page-sub">All memberships: active, upcoming, and expired history.</p>
     </div>
     <div class="page-actions">
         <a class="btn-r btn-primary-r" asp-action="Create"><i class="bi bi-plus-lg"></i> New membership</a>
@@ -39,11 +39,16 @@
     else
     {
         <div class="toolbar">
+            <div class="tabs" data-tabs="#memberships-body">
+                <button type="button" class="active" data-filter="All">All <span class="muted">@Model.Count()</span></button>
+                <button type="button" data-filter="Active">Active <span class="muted">@Model.Count(m => m.Status == "Active")</span></button>
+                <button type="button" data-filter="Upcoming">Upcoming <span class="muted">@Model.Count(m => m.Status == "Upcoming")</span></button>
+                <button type="button" data-filter="Expired">Expired <span class="muted">@Model.Count(m => m.Status == "Expired")</span></button>
+            </div>
             <div class="search">
                 <i class="bi bi-search"></i>
                 <input type="search" placeholder="Search by member or plan" data-search="#memberships-body" aria-label="Search memberships" />
             </div>
-            <span class="count-pill">@Model.Count(m => m.Status == "Active") active · @Model.Count(m => m.Status == "Upcoming") upcoming</span>
         </div>
         <div class="table-wrap">
             <table class="table-r">
@@ -61,8 +66,13 @@
                     @foreach (var item in Model)
                     {
                         var totalDays = Math.Max(1, (item.EndDate - item.StartDate).TotalDays);
-                        var used = item.Status == "Active" ? Math.Clamp((DateTime.Now - item.StartDate).TotalDays / totalDays * 100, 0, 100) : 0;
-                        <tr data-search-item>
+                        var used = item.Status switch
+                        {
+                            "Active" => Math.Clamp((DateTime.Now - item.StartDate).TotalDays / totalDays * 100, 0, 100),
+                            "Expired" => 100,
+                            _ => 0
+                        };
+                        <tr data-search-item data-status="@item.Status">
                             <td>
                                 <div class="person">
                                     <img class="avatar" src="@Url.Action("Picture", "Member", new { id = item.MemberId })" alt="" loading="lazy" onerror="this.onerror=null;this.src='@Url.Content("~/images/default-avatar.png")'" />
@@ -87,15 +97,19 @@
                                 }
                                 <span class="badge-r @css">@item.Status</span>
                             </td>
-                            @if (item.Status != "Expired")
-                            {
-                                <td class="actions">
+                            <td class="actions">
+                                @if (item.Status != "Expired")
+                                {
                                     <form asp-action="Cancel" method="post" data-confirm="Cancel @item.MemberName's @item.PlanName membership?">
                                         <input type="hidden" name="id" value="@item.Id" />
                                         <button type="submit" class="btn-r btn-soft-danger btn-sm-r"><i class="bi bi-x-circle"></i> Cancel</button>
                                     </form>
-                                </td>
-                            }
+                                }
+                                else
+                                {
+                                    <a class="btn-r btn-outline-r btn-sm-r" asp-action="Create" asp-route-memberId="@item.MemberId"><i class="bi bi-arrow-repeat"></i> Renew</a>
+                                }
+                            </td>
                         </tr>
                     }
                 </tbody>
